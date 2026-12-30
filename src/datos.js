@@ -12,9 +12,9 @@ export const datos = {
   pago: null, // frase para el paso 3
   salida: { lugar: null, horario: null, minutos: null, mapa: null },
   tours: [
-    { id: 'compartido', nombre: 'Pontón compartido', descripcion: 'Tour colectivo: compartes el pontón y el recorrido con otros viajeros.', mensaje: 'Hola, quiero reservar el pontón compartido. Fecha: ___ . Somos ___ personas.' },
-    { id: 'privado', nombre: 'Pontón privado', descripcion: 'El pontón es solo para tu grupo.', mensaje: 'Hola, quiero reservar el pontón privado. Fecha: ___ . Somos ___ personas.' },
-    { id: 'lancha', nombre: 'Lancha privada', descripcion: 'La lancha es solo para tu grupo.', mensaje: 'Hola, quiero reservar la lancha privada. Fecha: ___ . Somos ___ personas.' },
+    { id: 'compartido', nombre: 'Pontón compartido', descripcion: 'Tour colectivo: compartes el pontón y el recorrido con otros viajeros.', mensaje: 'Hola, quiero reservar el pontón compartido.\nPersonas: \nFecha: ' },
+    { id: 'privado', nombre: 'Pontón privado', descripcion: 'El pontón es solo para tu grupo.', mensaje: 'Hola, quiero reservar el pontón privado.\nPersonas: \nFecha: ' },
+    { id: 'lancha', nombre: 'Lancha privada', descripcion: 'La lancha es solo para tu grupo.', mensaje: 'Hola, quiero reservar la lancha privada.\nPersonas: \nFecha: ' },
   ].map((t) => ({ duracion: null, capacidad: null, paradas: null, incluye: null, noIncluye: null, precio: null, por: null, ...t })), // precio: 180000 (pesos, sin puntos); por: 'persona' o 'grupo',
   preguntas: [
     { q: '¿Qué diferencia hay entre privado y compartido?', a: 'En el privado, la embarcación es solo para tu grupo. En el compartido viajas con otras personas.' },
@@ -28,10 +28,10 @@ export const datos = {
 };
 
 export const mensajes = {
-  hero: 'Hola, quiero reservar un tour en San Andrés. Fecha: ___ . Somos ___ personas.',
-  pasos: 'Hola, ya vi los tours y quiero reservar. Fecha: ___ . Somos ___ personas.',
-  flotante: 'Hola, quiero información para reservar un tour. Fecha: ___ . Somos ___ personas.',
-  ayuda: 'Hola, quiero que me ayuden a elegir un tour. Somos ___ personas.',
+  hero: 'Hola, quiero reservar un tour en San Andrés.\nPersonas: \nFecha: ',
+  pasos: 'Hola, ya vi los tours y quiero reservar.\nPersonas: \nFecha: ',
+  flotante: 'Hola, quiero información para reservar un tour.\nPersonas: \nFecha: ',
+  ayuda: 'Hola, quiero que me ayuden a elegir un tour.\nPersonas: ',
   salida: 'Hola, tengo una pregunta sobre el punto de salida.',
   preguntas: 'Hola, tengo una pregunta sobre los tours.',
 };

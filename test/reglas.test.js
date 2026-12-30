@@ -30,5 +30,6 @@ test('en público no sale nada pendiente', () => {
 test('cada entrada a WhatsApp lleva un mensaje distinto', () => {
   const todos = [...Object.values(mensajes), ...datos.tours.map((t) => t.mensaje)];
   assert.equal(new Set(todos).size, 9);
+  for (const t of datos.tours) assert.ok(t.mensaje.endsWith('\nPersonas: \nFecha: '), t.id); // se completa al final, sin borrar nada
   assert.equal(new URL(enlaceWa('573001234567', todos[0])).searchParams.get('text'), todos[0]);
 });
