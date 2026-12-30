@@ -1,0 +1,18 @@
+{
+  "name": "ponton-san-andres",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "PUBLICAR=1 astro build",
+    "vista": "astro build",
+    "test": "node --test",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/instrument-sans": "^6.0.0",
+    "@fontsource/sansita": "^6.0.1",
+    "astro": "^7.5.5"
+  }
+}

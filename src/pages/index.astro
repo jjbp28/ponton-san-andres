@@ -1,0 +1,258 @@
+---
+import { existsSync } from 'node:fs';
+import '@fontsource-variable/instrument-sans/wght.css';
+import '@fontsource/sansita/latin-800-italic.css';
+import '../styles/global.css';
+import fuente from '@fontsource/sansita/files/sansita-latin-800-italic.woff2?url';
+import Wa from '../componentes/Wa.astro';
+import Dato from '../componentes/Dato.astro';
+import { datos, mensajes } from '../datos.js';
+import { enlaceWa, paraPublicar, textoPrecio } from '../reglas.js';
+
+const publicar = process.env.PUBLICAR === '1';
+const d = publicar ? paraPublicar(datos) : datos;
+const ver = (v) => v || !publicar;
+const base = import.meta.env.BASE_URL.replace(/\/$/, ''); // GitHub Pages sirve bajo /<repositorio>
+const inicio = new URL(`${base}/`, Astro.site).href;
+const wa = (texto) => enlaceWa(d.whatsapp, texto);
+
+const titulo = `Tour en pontón y lancha privada en San Andrés Isla${d.nombre ? ` | ${d.nombre}` : ''}`;
+const descripcion = 'Recorre los cayos de San Andrés en pontón o lancha, en plan privado o compartido. Elige tu tour y reserva directo por WhatsApp.';
+const travesia = ['Sube', 'al pontón', 'y recorre', 'el mar', 'de los', '7', 'colores'];
+const filas = [['Duración', 'duracion'], ['Capacidad', 'capacidad'], ['Paradas', 'paradas'], ['Incluye', 'incluye'], ['No incluye', 'noIncluye']];
+const reels = [
+  { id: 'ponton', texto: 'El pontón sobre el agua turquesa', alt: 'Pontón con toldo azul navegando sobre agua turquesa, visto desde arriba' },
+  { id: 'cayo', texto: 'La llegada al cayo', alt: 'Cayo con kioscos de techo de paja rodeado de agua turquesa' },
+  { id: 'equipo', texto: 'El equipo que te recibe', alt: 'Dos integrantes del equipo, con la camisa blanca del uniforme, saludan junto al muelle' },
+].filter((r) => r.id !== 'equipo' || datos.permisoEquipo || (!publicar && existsSync('public/img/reel-equipo.webp'))); // sin permiso, solo en el equipo local
+
+const ld = publicar && {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', '@id': `${d.sitio}/#sitio`, name: d.nombre, url: inicio },
+    {
+      '@type': 'LocalBusiness', '@id': `${d.sitio}/#negocio`, name: d.nombre, url: d.sitio, telephone: `+${d.whatsapp}`,
+      image: `${inicio}og.jpg`, description: descripcion,
+      address: { '@type': 'PostalAddress', streetAddress: d.direccion ?? undefined, addressLocality: 'San Andrés', addressRegion: 'Archipiélago de San Andrés, Providencia y Santa Catalina', addressCountry: 'CO' },
+      sameAs: [d.instagram, d.tiktok].filter(Boolean),
+      openingHoursSpecification: d.atencion ? { '@type': 'OpeningHoursSpecification', dayOfWeek: d.atencion.dias, opens: d.atencion.abre, closes: d.atencion.cierra } : undefined,
+    },
+    ...d.tours.map((t) => ({ '@type': 'TouristTrip', name: `${t.nombre} en San Andrés`, description: t.descripcion, provider: { '@id': `${d.sitio}/#negocio` }, offers: { '@type': 'Offer', price: t.precio, priceCurrency: 'COP', description: `Precio por ${t.por}` } })),
+  ],
+};
+---
+<!doctype html>
+<html lang="es-CO">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    {publicar ? <link rel="canonical" href={inicio} /> : <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content="#ffc629" />
+    <meta property="og:type" content="website" />
+    {d.nombre && <meta property="og:site_name" content={d.nombre} />}
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:url" content={inicio} />
+    <meta property="og:title" content="Tours en pontón y lancha por los cayos de San Andrés" />
+    <meta property="og:description" content="Privado o compartido. Elige tu tour y reserva por WhatsApp." />
+    <meta property="og:image" content={`${inicio}og.jpg`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Pontón visto desde arriba sobre agua turquesa, junto a un cayo" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
+    <link rel="preload" href={fuente} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={`${base}/img/planeta.webp`} as="image" fetchpriority="high" />
+    {ld && <script type="application/ld+json" is:inline set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />}
+  </head>
+  <body>
+    <a class="saltar" href="#tours">Ir a los tours</a>
+
+    <header class="inicio">
+      <div class="ancho">
+        <p class="marca"><Dato valor={d.nombre} falta="nombre" /></p>
+        <div class="inicio-texto">
+          <h1>Tour en pontón y lancha privada por los cayos de San Andrés</h1>
+          <p class="entrada">En plan privado o compartido. Elige tu tour, escríbenos y acordamos la salida por WhatsApp.</p>
+          <div class="acciones">
+            <Wa href={wa(mensajes.hero)}>Reservar por WhatsApp</Wa>
+            <a class="enlace" href="#tours">Ver los tours</a>
+          </div>
+        </div>
+      </div>
+      <div class="planeta">
+        <div class="planeta-giro">
+          <img src={`${base}/img/planeta.webp`} width="1120" height="1120" alt="Vista de 360 grados del pontón sobre el agua turquesa, junto a un cayo de San Andrés" fetchpriority="high" />
+          <video data-src={`${base}/video/planeta.mp4`} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+        </div>
+        <button class="pausa" type="button" data-pausa hidden aria-label="Pausar el video"><svg aria-hidden="true" viewBox="0 0 20 20"><path class="i-pausa" d="M5 3h3.5v14H5zM11.5 3H15v14h-3.5z" /><path class="i-play" d="M6 3v14l11-7z" /></svg></button>
+      </div>
+    </header>
+
+    <main>
+      <section class="travesia">
+        <h2>{travesia.map((t, i) => <span class={`franja f${i + 1}`}><span class="ancho">{t}{' '}</span></span>)}</h2>
+        <div class="ruta" aria-hidden="true"><img class="bote" src={`${base}/img/ponton.webp`} width="602" height="1100" alt="" loading="lazy" /></div>
+      </section>
+
+      <section class="tours" id="tours" tabindex="-1">
+        <div class="ancho">
+          <h2>Elige cómo quieres salir al mar</h2>
+          <p class="entrada">Compara las opciones y reserva la que mejor le quede a tu grupo.</p>
+          <div class="toallas">
+            {d.tours.map((t) => (
+              <article class={`toalla t-${t.id}`}>
+                <h3>{t.nombre}</h3>
+                <p>{t.descripcion}</p>
+                <dl>
+                  {filas.filter(([, k]) => ver(t[k])).map(([nombre, k]) => <div><dt>{nombre}</dt><dd><Dato valor={t[k]} /></dd></div>)}
+                </dl>
+                <p class="precio"><span>Precio</span> <strong><Dato valor={textoPrecio(t)} /></strong></p>
+                <Wa href={wa(t.mensaje)}>Reservar {t.nombre.toLowerCase()}</Wa>
+              </article>
+            ))}
+          </div>
+          <p class="ayuda">¿No sabes cuál elegir? Cuéntanos cuántos son y te ayudamos. <a class="enlace" data-wa href={wa(mensajes.ayuda)} target="_blank" rel="noopener">Preguntar por WhatsApp</a></p>
+        </div>
+      </section>
+
+      <section class="reels">
+        <div class="ancho">
+          <div class="reels-texto">
+            <h2>Así se ve un día con nosotros</h2>
+            <p class="entrada">Grabado en nuestros recorridos, sin fotos de catálogo.</p>
+          </div>
+          <ul class="tira" tabindex="0" aria-label="Videos de los recorridos">
+            {reels.map((r) => (
+              <li>
+                <figure>
+                  <div class="reel">
+                    <img src={`${base}/img/reel-${r.id}.webp`} width="540" height="960" alt={r.alt} loading="lazy" />
+                    <video data-src={`${base}/video/${r.id}.mp4`} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+                    <button class="pausa" type="button" data-pausa data-nombre={r.texto} hidden aria-label={`Reproducir: ${r.texto}`}><svg aria-hidden="true" viewBox="0 0 20 20"><path class="i-pausa" d="M5 3h3.5v14H5zM11.5 3H15v14h-3.5z" /><path class="i-play" d="M6 3v14l11-7z" /></svg></button>
+                  </div>
+                  <figcaption>{r.texto}</figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section class="pasos">
+        <div class="ancho">
+          <div>
+            <h2>Reserva en 3 pasos</h2>
+            <ol>
+              <li><h3>Elige tu tour</h3><p>Toca el botón del que más te guste.</p></li>
+              <li><h3>Envíanos el mensaje</h3><p>Se abre WhatsApp con el texto escrito. Solo agregas la fecha y cuántos van.</p></li>
+              <li><h3>Confirma tu salida</h3><p>Te respondemos con disponibilidad, hora y punto de encuentro. {ver(d.pago) && <Dato valor={d.pago} falta="cómo se paga y si hay anticipo" />}</p></li>
+            </ol>
+          </div>
+          <div class="chat">
+            <p class="chat-titulo">Este es el mensaje que envías</p>
+            <p class="burbuja">Hola, ya vi los tours y quiero reservar. Fecha: <span class="hueco">sábado</span>. Somos <span class="hueco">6</span> personas.</p>
+            <Wa href={wa(mensajes.pasos)}>Reservar por WhatsApp</Wa>
+          </div>
+        </div>
+      </section>
+
+      {ver(d.salida.lugar) && <section class="salida">
+        <div class="ancho">
+          <div>
+            <h2>Dónde nos encontramos</h2>
+            <dl>
+              <div><dt>Punto de salida</dt><dd><Dato valor={d.salida.lugar} /></dd></div>
+              {ver(d.salida.horario) && <div><dt>Horario de salida</dt><dd><Dato valor={d.salida.horario} /></dd></div>}
+              {ver(d.salida.minutos) && <div><dt>Llega con</dt><dd><Dato valor={d.salida.minutos} /> minutos de anticipación</dd></div>}
+            </dl>
+            <div class="acciones">
+              {d.salida.mapa && <a class="boton claro" href={d.salida.mapa} target="_blank" rel="noopener">Cómo llegar</a>}
+              <a class="enlace" data-wa href={wa(mensajes.salida)} target="_blank" rel="noopener">Preguntar por la ubicación</a>
+            </div>
+          </div>
+          {!publicar && <div class="mapa"><Dato falta="mapa del punto de salida" /></div>}
+        </div>
+      </section>}
+
+      <section class="preguntas">
+        <div class="ancho">
+          <div>
+            <h2>Antes de reservar</h2>
+            <p class="entrada">¿Tienes otra pregunta? Escríbenos.</p>
+            <a class="enlace" data-wa href={wa(mensajes.preguntas)} target="_blank" rel="noopener">Preguntar por WhatsApp</a>
+          </div>
+          <div>
+            {d.preguntas.map((p, i) => (
+              <details open={i === 0}>
+                <summary>{p.q}<svg aria-hidden="true" viewBox="0 0 18 18"><path d="M3 6l6 6 6-6" /></svg></summary>
+                <p>{p.a} {p.falta && <Dato falta={p.falta} />}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="pie">
+      <div class="olas" aria-hidden="true">{[1, 2, 3, 4, 5, 6, 7].map((n) => <i class={`f${n}`} />)}</div>
+      <div class="ancho">
+        <div>
+          <p class="marca"><Dato valor={d.nombre} falta="nombre" /></p>
+          <p>Tours en pontón y lancha en San Andrés Isla, Colombia</p>
+        </div>
+        <dl>
+          <div><dt>WhatsApp</dt><dd>{d.whatsapp ? <a data-wa href={wa(mensajes.hero)} target="_blank" rel="noopener">+{d.whatsapp}</a> : <Dato />}</dd></div>
+          {ver(d.instagram) && <div><dt>Instagram</dt><dd>{d.instagram ? <a href={d.instagram} rel="noopener">Ver perfil</a> : <Dato />}</dd></div>}
+          {ver(d.tiktok) && <div><dt>TikTok</dt><dd>{d.tiktok ? <a href={d.tiktok} rel="noopener">Ver perfil</a> : <Dato />}</dd></div>}
+          {ver(d.direccion) && <div><dt>Dirección</dt><dd><Dato valor={d.direccion} /></dd></div>}
+          {ver(d.atencion) && <div><dt>Atención</dt><dd><Dato valor={d.atencion?.texto} /></dd></div>}
+          <div><dt>Registro Nacional de Turismo</dt><dd><Dato valor={d.rnt} /></dd></div>
+        </dl>
+      </div>
+    </footer>
+
+    <div class="flotante" data-flotante><Wa href={wa(mensajes.flotante)}>Reservar</Wa></div>
+
+    <script>
+      const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+      const ahorro = (navigator as any).connection?.saveData === true;
+
+      // Videos: se descargan al acercarse a la pantalla y se detienen al salir.
+      for (const video of document.querySelectorAll<HTMLVideoElement>('video[data-src]')) {
+        const boton = video.closest('.planeta, .reel')!.querySelector<HTMLButtonElement>('[data-pausa]')!;
+        const nombre = boton.dataset.nombre ?? 'el video';
+        let quiere = !quieto.matches && !ahorro;
+        let visible = false;
+        const aplicar = () => {
+          if (quiere && visible) {
+            if (!video.src) video.src = video.dataset.src!;
+            else if (video.error) video.load(); // tras un fallo de red, play() solo no vuelve a descargar
+            // AbortError: se bajó antes de que cargara. No es una pausa del usuario.
+            video.play().catch((e) => { if (e.name !== 'AbortError') { quiere = false; pintar(); } });
+          } else video.pause();
+          pintar();
+        };
+        const pintar = () => {
+          boton.dataset.estado = quiere ? 'andando' : 'pausado';
+          boton.setAttribute('aria-label', `${quiere ? 'Pausar' : 'Reproducir'}: ${nombre}`);
+        };
+        boton.hidden = false;
+        boton.addEventListener('click', () => { quiere = !quiere; aplicar(); });
+        video.addEventListener('playing', () => video.classList.add('listo'));
+        quieto.addEventListener('change', () => { quiere = !quieto.matches; aplicar(); });
+        new IntersectionObserver(([e]) => { visible = e.isIntersecting; aplicar(); }, { rootMargin: '100px' }).observe(video);
+      }
+
+      // Botón flotante: solo si no hay otro acceso a WhatsApp en pantalla.
+      const flotante = document.querySelector('[data-flotante]')!;
+      const enPantalla = new Set<Element>();
+      const io = new IntersectionObserver((es) => {
+        for (const e of es) e.isIntersecting ? enPantalla.add(e.target) : enPantalla.delete(e.target);
+        flotante.classList.toggle('visible', enPantalla.size === 0);
+      });
+      document.querySelectorAll('[data-wa]').forEach((a) => { if (!flotante.contains(a)) io.observe(a); });
+    </script>
+  </body>
+</html>

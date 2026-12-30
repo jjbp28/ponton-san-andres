@@ -1,0 +1,10 @@
+node_modules
+dist
+.astro
+.impeccable
+# Sin permiso escrito del equipo no van al repositorio público (ver permisoEquipo en src/datos.js)
+public/video/equipo.mp4
+public/img/reel-equipo.webp
+# Material interno: planes y capturas con el equipo
+fase-*
+.claude
