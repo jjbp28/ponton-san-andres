@@ -34,4 +34,5 @@ export const mensajes = {
   ayuda: 'Hola, quiero que me ayuden a elegir un tour.\nPersonas: ',
   salida: 'Hola, tengo una pregunta sobre el punto de salida.',
   preguntas: 'Hola, tengo una pregunta sobre los tours.',
+  cierre: 'Hola, quiero salir al mar con ustedes.\nPersonas: \nFecha: ',
 };

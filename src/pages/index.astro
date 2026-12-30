@@ -6,6 +6,7 @@ import '../styles/global.css';
 import fuente from '@fontsource/sansita/files/sansita-latin-800-italic.woff2?url';
 import Wa from '../componentes/Wa.astro';
 import Dato from '../componentes/Dato.astro';
+import Barca from '../componentes/Barca.astro';
 import { datos, mensajes } from '../datos.js';
 import { enlaceWa, paraPublicar, textoPrecio } from '../reglas.js';
 
@@ -19,6 +20,7 @@ const wa = (texto) => enlaceWa(d.whatsapp, texto);
 const titulo = `Tour en pontón y lancha privada en San Andrés Isla${d.nombre ? ` | ${d.nombre}` : ''}`;
 const descripcion = 'Recorre los cayos de San Andrés en pontón o lancha, en plan privado o compartido. Elige tu tour y reserva directo por WhatsApp.';
 const travesia = ['Sube', 'al pontón', 'y recorre', 'el mar', 'de los', '7', 'colores'];
+const orbita = 'El mar de los 7 colores · San Andrés Isla · '.repeat(4);
 const filas = [['Duración', 'duracion'], ['Capacidad', 'capacidad'], ['Paradas', 'paradas'], ['Incluye', 'incluye'], ['No incluye', 'noIncluye']];
 const reels = [
   { id: 'ponton', texto: 'El pontón sobre el agua turquesa', alt: 'Pontón con toldo azul navegando sobre agua turquesa, visto desde arriba' },
@@ -67,6 +69,7 @@ const ld = publicar && {
     {ld && <script type="application/ld+json" is:inline set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />}
   </head>
   <body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="sombrero" viewBox="0 0 30 30"><circle cx="15" cy="15" r="13.4" fill="currentColor" stroke="#10214b" stroke-width="2" /><circle cx="15" cy="15" r="10.4" fill="none" stroke="#10214b" stroke-width="1" stroke-dasharray="2.2 2" opacity=".45" /><circle cx="15" cy="15" r="6.6" fill="currentColor" stroke="#10214b" stroke-width="3" /></symbol></svg>
     <a class="saltar" href="#tours">Ir a los tours</a>
 
     <header class="inicio">
@@ -82,7 +85,8 @@ const ld = publicar && {
         </div>
       </div>
       <div class="planeta">
-        <div class="planeta-giro">
+        <svg class="orbita" viewBox="0 0 1000 1000" aria-hidden="true"><defs><path id="aro" d="M500 500m-478 0a478 478 0 1 1 956 0a478 478 0 1 1 -956 0" /></defs><text><textPath href="#aro" textLength="2990" lengthAdjust="spacing">{orbita}</textPath></text></svg>
+        <div class="planeta-giro" data-girar>
           <img src={`${base}/img/planeta.webp`} width="1120" height="1120" alt="Vista de 360 grados del pontón sobre el agua turquesa, junto a un cayo de San Andrés" fetchpriority="high" />
           <video data-src={`${base}/video/planeta.mp4`} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
         </div>
@@ -93,7 +97,7 @@ const ld = publicar && {
     <main>
       <section class="travesia">
         <h2>{travesia.map((t, i) => <span class={`franja f${i + 1}`}><span class="ancho">{t}{' '}</span></span>)}</h2>
-        <div class="ruta" aria-hidden="true"><img class="bote" src={`${base}/img/ponton.webp`} width="602" height="1100" alt="" loading="lazy" /></div>
+        <div class="ruta" aria-hidden="true"><div class="bote"><svg class="estela" viewBox="0 0 100 300" preserveAspectRatio="none"><path class="agua" d="M42 300C30 230 40 190 26 130S20 50 4 0H96C92 50 80 70 74 130S70 230 58 300z" /><path d="M42 300C30 230 40 190 26 130S20 50 4 0M58 300c12-70 2-110 16-170S92 50 96 0M50 300c-8-60 8-90 0-150" /></svg><img src={`${base}/img/ponton.webp`} width="602" height="1100" alt="" loading="lazy" /></div></div>
       </section>
 
       <section class="tours" id="tours" tabindex="-1">
@@ -103,6 +107,7 @@ const ld = publicar && {
           <div class="toallas">
             {d.tours.map((t) => (
               <article class={`toalla t-${t.id}`}>
+                <Barca tipo={t.id} />
                 <h3>{t.nombre}</h3>
                 <p>{t.descripcion}</p>
                 <dl>
@@ -145,14 +150,20 @@ const ld = publicar && {
           <div>
             <h2>Reserva en 3 pasos</h2>
             <ol>
-              <li><h3>Elige tu tour</h3><p>Toca el botón del que más te guste.</p></li>
-              <li><h3>Envíanos el mensaje</h3><p>Se abre WhatsApp con el texto escrito. Solo agregas la fecha y cuántos van.</p></li>
-              <li><h3>Confirma tu salida</h3><p>Te respondemos con disponibilidad, hora y punto de encuentro. {ver(d.pago) && <Dato valor={d.pago} falta="cómo se paga y si hay anticipo" />}</p></li>
+              <li><h3>Elige tu tour</h3><p>Toca el que más te guste.</p>
+                <fieldset class="opciones" data-armar hidden><legend>Tour</legend>{d.tours.map((t) => <label><input type="radio" name="tour" autocomplete="off" value={t.mensaje} /><span>{t.nombre}</span></label>)}</fieldset></li>
+              <li><h3>Dinos cuántos van y qué día</h3><p>Lo necesitamos para revisar la disponibilidad.</p>
+                <div class="grupo" data-armar hidden>
+                  <div class="contador" role="group" aria-label="Cuántos van"><button type="button" data-suma="-1" aria-label="Una persona menos">−</button><output data-personas aria-live="polite">2</output><button type="button" data-suma="1" aria-label="Una persona más">+</button></div>
+                  <label class="fecha">Fecha <input type="date" autocomplete="off" data-fecha /></label>
+                </div></li>
+              <li><h3>Envía y confirma</h3><p>Se abre WhatsApp con el mensaje escrito. Te respondemos con disponibilidad, hora y punto de encuentro. {ver(d.pago) && <Dato valor={d.pago} falta="cómo se paga y si hay anticipo" />}</p></li>
             </ol>
           </div>
           <div class="chat">
+            <div class="abordo" data-abordo hidden aria-hidden="true"></div>
             <p class="chat-titulo">Este es el mensaje que envías</p>
-            <p class="burbuja">Hola, ya vi los tours y quiero reservar.<br />Personas: <span class="hueco">6</span><br />Fecha: <span class="hueco">sábado</span></p>
+            <p class="burbuja" data-burbuja>Hola, ya vi los tours y quiero reservar.<br />Personas: <span class="hueco">6</span><br />Fecha: <span class="hueco">sábado</span></p>
             <Wa href={wa(mensajes.pasos)}>Reservar por WhatsApp</Wa>
           </div>
         </div>
@@ -192,6 +203,14 @@ const ld = publicar && {
             ))}
           </div>
         </div>
+      </section>
+
+      <section class="cierre">
+        <div class="ancho">
+          <h2>Nos vemos en el agua</h2>
+          <Wa href={wa(mensajes.cierre)}>Reservar por WhatsApp</Wa>
+        </div>
+        <div class="regreso" aria-hidden="true"><img src={`${base}/img/ponton.webp`} width="602" height="1100" alt="" loading="lazy" /></div>
       </section>
     </main>
 
@@ -245,6 +264,65 @@ const ld = publicar && {
         new IntersectionObserver(([e]) => { visible = e.isIntersecting; aplicar(); }, { rootMargin: '100px' }).observe(video);
       }
 
+      // El planeta se gira arrastrándolo y sigue un poco por inercia.
+      const giro = document.querySelector<HTMLElement>('[data-girar]')!;
+      let angulo = 0, impulso = 0, previo = 0, cuadro = 0;
+      const pintarGiro = () => { giro.style.rotate = `${angulo}deg`; };
+      const hacia = (e: PointerEvent) => {
+        const r = giro.getBoundingClientRect();
+        return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI;
+      };
+      giro.addEventListener('pointerdown', (e) => { cancelAnimationFrame(cuadro); impulso = 0; previo = hacia(e); giro.setPointerCapture(e.pointerId); giro.classList.add('girando'); });
+      giro.addEventListener('pointermove', (e) => {
+        if (!giro.hasPointerCapture(e.pointerId)) return;
+        const ahora = hacia(e);
+        impulso = ((ahora - previo + 540) % 360) - 180; // por el lado corto al cruzar 180°
+        previo = ahora; angulo += impulso; pintarGiro();
+      });
+      const seguir = () => { impulso *= 0.95; angulo += impulso; pintarGiro(); if (Math.abs(impulso) > 0.05) cuadro = requestAnimationFrame(seguir); };
+      giro.addEventListener('lostpointercapture', () => { giro.classList.remove('girando'); if (!quieto.matches) seguir(); });
+      giro.addEventListener('dragstart', (e) => e.preventDefault());
+
+      // Armar el mensaje: lo que se elige aquí llega a todos los botones que piden personas y fecha.
+      const burbuja = document.querySelector('[data-burbuja]')!, abordo = document.querySelector('[data-abordo]')!;
+      const salidaPersonas = document.querySelector('[data-personas]')!, fecha = document.querySelector<HTMLInputElement>('[data-fecha]')!;
+      const enlaces = [...document.querySelectorAll<HTMLAnchorElement>('a[data-wa]')].map((a) => ({ a, base: new URL(a.href).searchParams.get('text')! }));
+      const propio = enlaces.find(({ a }) => a.closest('.chat'))!;
+      const general = propio.base;
+      const colores = ['#fff', '#ff8f6b', '#ffc629', '#5ccfbd'];
+      let personas = 2, dia = '', eligio = false;
+      const completar = (t: string) => t.replace('Personas: ', `Personas: ${personas}`).replace('Fecha: ', `Fecha: ${dia}`);
+      const armar = () => {
+        salidaPersonas.textContent = String(personas);
+        for (const { a, base } of enlaces) {
+          const url = new URL(a.href);
+          url.searchParams.set('text', eligio || a === propio.a ? completar(base) : base);
+          a.href = url.href.replace(/\+/g, '%20');
+        }
+        const [saludo, ...datos] = completar(propio.base).split('\n');
+        burbuja.replaceChildren(saludo, ...datos.flatMap((l) => {
+          const [k, v] = l.split(': '), b = document.createElement('span');
+          b.className = v ? 'hueco' : 'hueco vacio'; b.textContent = v || 'elige el día';
+          return [document.createElement('br'), `${k}: `, b];
+        }));
+        while (abordo.childElementCount > Math.min(personas, 24)) abordo.lastElementChild!.remove();
+        while (abordo.childElementCount < Math.min(personas, 24)) {
+          const i = abordo.childElementCount;
+          abordo.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 30 30" style="color:${colores[i % 4]}"><use href="#sombrero" /></svg>`);
+        }
+      };
+      document.querySelectorAll<HTMLElement>('[data-armar], [data-abordo]').forEach((e) => { e.hidden = false; });
+      document.querySelectorAll<HTMLInputElement>('input[name="tour"]').forEach((r) => r.addEventListener('change', () => { propio.base = r.value || general; eligio = true; armar(); }));
+      document.querySelectorAll<HTMLButtonElement>('[data-suma]').forEach((b) => b.addEventListener('click', () => { personas = Math.min(99, Math.max(1, personas + Number(b.dataset.suma))); eligio = true; armar(); }));
+      const hoy = new Date();
+      fecha.min = new Date(hoy.getTime() - hoy.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      fecha.addEventListener('change', () => {
+        const [y, m, n] = fecha.value.split('-').map(Number);
+        dia = fecha.value ? new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(y, m - 1, n)).replace(',', '') : '';
+        eligio = true; armar();
+      });
+      armar();
+
       // Botón flotante: solo si no hay otro acceso a WhatsApp en pantalla.
       const flotante = document.querySelector('[data-flotante]')!;
       const enPantalla = new Set<Element>();
@@ -252,6 +330,7 @@ const ld = publicar && {
         for (const e of es) e.isIntersecting ? enPantalla.add(e.target) : enPantalla.delete(e.target);
         flotante.classList.toggle('visible', enPantalla.size === 0);
       });
+      io.observe(document.querySelector('.pasos')!); // ahí se arma el mensaje: no tapar los controles
       document.querySelectorAll('[data-wa]').forEach((a) => { if (!flotante.contains(a)) io.observe(a); });
     </script>
   </body>

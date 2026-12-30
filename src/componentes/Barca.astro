@@ -1,0 +1,29 @@
+---
+// Vista desde arriba, como el planeta. Sombreros de un color = un solo grupo; de varios = viajeros distintos.
+const { tipo } = Astro.props;
+const varios = ['#fff', 'var(--sol)', '#ff8f6b', 'var(--m1)', '#fff', 'var(--sol)', '#ff8f6b'];
+const puestos = tipo === 'lancha' ? [[82, 48], [82, 82], [128, 65], [174, 48], [174, 82]] : [[112, 46], [150, 78], [186, 45], [222, 74], [112, 84], [150, 44], [190, 82]];
+const color = (i) => (tipo === 'compartido' ? varios[i] : '#fff');
+---
+<div class="dibujo" aria-hidden="true">
+  <svg viewBox="0 0 320 130">
+    <g class="espuma" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M22 34q-9 6-18 1M20 65q-8 6-17 0M22 96q-9 6-18 1" /></g>
+    {tipo === 'lancha' ? (
+      <g>
+        <path d="M30 40q0-18 18-18h132q78 4 124 43-46 39-124 43H48q-18 0-18-18z" fill="#fff" stroke="var(--azul)" stroke-width="5" />
+        <path d="M46 46q0-10 10-10h122q52 4 84 29-32 25-84 29H56q-10 0-10-10z" fill="var(--m5)" />
+        <path d="M206 38q38 8 58 27-20 19-58 27z" fill="#fff" opacity=".35" />
+        <rect x="18" y="52" width="24" height="26" rx="7" fill="var(--azul)" />
+      </g>
+    ) : (
+      <g>
+        <path d="M30 24q0-9 9-9h232q22 2 32 12-10 10-32 12H39q-9 0-9-9zM30 100q0-9 9-9h232q22 2 32 12-10 10-32 12H39q-9 0-9-9z" fill="#fff" stroke="var(--azul)" stroke-width="5" />
+        <rect x="36" y="25" width="220" height="80" rx="9" fill="#d8a468" stroke="var(--azul)" stroke-width="5" />
+        <path d="M40 45h212M40 65h212M40 85h212" stroke="#b98549" stroke-width="2" />
+        <rect x="42" y="31" width="46" height="68" rx="6" fill="var(--azul)" /><path d="M54 31v68M66 31v68M78 31v68" stroke="#fff" stroke-width="1.5" opacity=".35" />
+        <rect x="18" y="54" width="20" height="22" rx="6" fill="var(--azul)" />
+      </g>
+    )}
+    {puestos.map(([x, y], i) => <use href="#sombrero" x={x - 15} y={y - 15} width="30" height="30" style={`color:${color(i)}`} />)}
+  </svg>
+</div>
